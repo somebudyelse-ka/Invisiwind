@@ -3,6 +3,10 @@ name = "injector"
 version = "2.0.0"
 edition = "2024"
 
+[lib]
+name = "invisiwind"
+crate-type = ["cdylib"]
+
 [dependencies]
 clap = { version = "4.5.49", features = ["derive"] }
 crossbeam-channel = "0.5.15"
@@ -14,10 +18,11 @@ windows = { version = "0.62.2", features = ["Win32_UI_WindowsAndMessaging" , "Wi
 windows-capture = { version = "2.0.0-alpha.7" }
 tracing = "0.1.41"
 tracing-subscriber = { version = "0.3.20", features = ["env-filter"] }
+jni = "0.22.4"
 
 [build-dependencies]
 winresource = "0.1.23"
 
-[[bin]]
-name = "Invisiwind"
-path = "src/main.rs"
+## This crate primarily builds as a cdylib (DLL) consumed via JNI from Java.
+## The previous binary entry has been removed; use the exported JNI function
+## `Java_com_radiantly_Invisiwind_Main_run` to start the app from Java.

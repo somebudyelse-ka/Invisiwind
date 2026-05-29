@@ -36,11 +36,13 @@ struct HideArgs {
     unhide: bool,
 }
 
-pub fn start() {
+pub fn start(mut args: Vec<String>) {
     // attempt to attach to parent console window
     let _ = unsafe { AttachConsole(ATTACH_PARENT_PROCESS) };
 
-    let cli = Cli::parse();
+    // Clap expects the program name as the first argument.
+    args.insert(0, String::from("invisiwind"));
+    let cli = Cli::parse_from(args);
 
     // iterate through targets
     let processes: HashMap<_, _> = cli

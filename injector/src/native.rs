@@ -193,18 +193,30 @@ pub struct Injector {}
 
 impl Injector {
     fn get_dll_path(process: &OwnedProcess) -> Result<PathBuf, Box<dyn error::Error>> {
-        let mut dll_path = env::current_exe()?;
-        dll_path.pop();
+        let cwd = env::current_dir()?;
 
-        if cfg!(debug_assertions) && process.runs_under_wow64()? {
-            dll_path.push("../i686-pc-windows-msvc/debug/utils.dll");
-        } else if process.is_x86()? {
-            dll_path.push("utils32.dll");
-        } else {
-            dll_path.push("utils.dll");
+        let mut candidate_paths = vec![cwd];
+
+        if let Ok(mut exe_path) = env::current_exe() {
+            exe_path.pop();
+            candidate_paths.push(exe_path);
         }
 
-        Ok(dll_path)
+        for mut dll_path in candidate_paths {
+            if cfg!(debug_assertions) && process.runs_under_wow64()? {
+                dll_path.push("../i686-pc-windows-msvc/debug/utils.dll");
+            } else if process.is_x86()? {
+                dll_path.push("utils32.dll");
+            } else {
+                dll_path.push("utils.dll");
+            }
+
+            if dll_path.exists() {
+                return Ok(dll_path);
+            }
+        }
+
+        Err("Could not locate utils DLL in current directory or executable directory".into())
     }
 
     pub fn get_remote_proc<F: RawRpcFunctionPtr>(
